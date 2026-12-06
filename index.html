@@ -1,93 +1,203 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#176b55">
-  <meta name="description" content="NutriScan: consulta productos y analiza información nutricional gratis.">
-  <title>NutriScan — análisis nutricional gratuito</title>
-  <link rel="stylesheet" href="./public/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriScan — Buscador nutricional</title>
+<style>
+:root{--bg:#f5f7f2;--card:#fff;--ink:#17231c;--muted:#68766d;--green:#28784d;--line:#e2e9e1;--soft:#eaf4ec;--orange:#fff3df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:34px 20px 25px;background:linear-gradient(130deg,#173e2b,#28784d);color:white}
+.wrap{max-width:980px;margin:auto;padding:0 18px}header .wrap{padding-bottom:4px}
+.brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:9px 0}
+header p{max-width:620px;color:#e0eee4;margin:12px 0 0}
+main{padding:24px 0 55px}.panel,.result,.empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 5px 20px #1c3c2510}
+.searchrow{display:flex;gap:10px;margin-top:12px}input[type=search],input[type=number]{width:100%;min-width:0;border:1px solid #ccd8ce;border-radius:12px;padding:13px 14px;font:inherit;background:white;color:var(--ink)}
+button,.upload{border:0;border-radius:12px;padding:12px 17px;font:600 15px system-ui;cursor:pointer;background:var(--green);color:white}
+button.secondary,.upload{background:var(--soft);color:var(--green);border:1px solid #d5e7d8}
+button:disabled{opacity:.55;cursor:wait}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.upload input{display:none}.hint,.muted{color:var(--muted);font-size:13px}
+#status{margin-top:12px;color:var(--muted);font-size:14px;min-height:20px}
+#results{display:grid;gap:14px;margin-top:18px}
+.result{display:grid;grid-template-columns:92px 1fr;gap:16px;cursor:pointer;transition:.15s}
+.result:hover{border-color:#8bb99a;transform:translateY(-1px)}
+.result img{width:92px;height:92px;object-fit:contain;background:#f7f9f6;border-radius:12px}
+.result h3{margin:2px 0 4px;font-size:17px}.result p{margin:0;color:var(--muted);font-size:13px}
+.detail{margin-top:18px}.detailhead{display:flex;gap:18px;align-items:center}.detailhead img{width:110px;height:110px;object-fit:contain;border-radius:14px;background:#f7f9f6}
+.detailhead h2{margin:0 0 4px;font-size:23px}.pill{display:inline-block;background:var(--soft);color:var(--green);font-size:12px;font-weight:700;border-radius:30px;padding:4px 9px;margin-top:6px}
+.energy{font-size:36px;font-weight:800;color:var(--green);margin:18px 0 0}.energy small{font-size:14px;font-weight:500;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+h3.section{margin:22px 0 5px;font-size:17px}.unitbox{margin-top:18px;padding:16px;background:#f6faf6;border-radius:15px;border:1px solid var(--line)}
+.calcgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.calcgrid label{font-size:13px;color:var(--muted)}.calcgrid input{margin-top:5px}
+.unitout{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.unitout strong{font-size:25px;color:var(--green)}
+footer{color:var(--muted);font-size:12px;margin-top:20px}
+.history-list{display:flex;gap:10px;overflow-x:auto;padding:8px 1px}
+.history-item{min-width:150px;max-width:180px;border:1px solid var(--line);border-radius:13px;padding:10px;background:#fff;cursor:pointer}
+.history-item img{width:42px;height:42px;object-fit:contain;float:left;margin-right:8px}
+.history-item strong{display:block;font-size:13px;line-height:1.25}
+.history-item small{color:var(--muted)}
+.compare-pick{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;color:var(--green);font-weight:650}
+.compare-pick input{accent-color:var(--green);width:16px;height:16px}
+.compare-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.compare-table{overflow-x:auto}.compare-table table{min-width:440px}
+.compare-table th{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}
+.compare-table th:first-child{text-align:left}
+.compare-table td:first-child{text-align:left;font-weight:600}
+.compare-table .best{color:var(--green);font-weight:800}
+@media(max-width:600px){.searchrow{flex-direction:column}.searchrow button{width:100%}.detailhead{align-items:flex-start}.detailhead img{width:82px;height:82px}.calcgrid{grid-template-columns:1fr}.panel,.result{padding:16px}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="NutriScan inicio"><span class="brand-mark">N</span><span>NutriScan</span></a>
-    <span class="free-tag">GRATUITO</span>
-  </header>
-  <main id="inicio" class="container">
-    <section class="hero">
-      <p class="eyebrow">INFORMACIÓN NUTRICIONAL, SIN SUSCRIPCIONES</p>
-      <h1>Conoce lo que comes.</h1>
-      <p class="subhead">Busca un producto, escanea su código de barras o fotografía su etiqueta nutricional.</p>
-    </section>
-
-    <section class="panel search-panel" aria-labelledby="search-title">
-      <h2 id="search-title">Buscar un producto</h2>
-      <form id="search-form" class="search-row">
-        <label class="sr-only" for="product-query">Nombre o código de barras</label>
-        <input id="product-query" type="search" placeholder="Ej. yogur natural o 8410000000000" autocomplete="off">
-        <button class="primary" type="submit">Buscar</button>
-      </form>
-      <div class="quick-actions">
-        <button id="scan-button" class="secondary" type="button">▣ Escanear código</button>
-        <button id="photo-button" class="secondary" type="button">＋ Leer foto de etiqueta</button>
-        <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
-      </div>
-      <div id="scan-area" class="scan-area" hidden>
-        <video id="camera-video" playsinline muted></video>
-        <p id="scan-status" class="muted">Apunta al código de barras.</p>
-        <button id="stop-scan" class="text-button" type="button">Cerrar cámara</button>
-      </div>
-      <p class="hint">La búsqueda por nombre y código consulta Open Food Facts. Si no aparece un producto, prueba las búsquedas en tiendas más abajo.</p>
-    </section>
-
-    <section id="results-section" class="panel" hidden>
-      <div class="section-heading"><h2>Resultados</h2><span id="result-count" class="muted"></span></div>
-      <div id="results" class="results"></div>
-    </section>
-
-    <section id="product-section" class="panel" hidden>
-      <div class="section-heading"><div><p class="eyebrow">FICHA DEL PRODUCTO</p><h2 id="product-name">Producto</h2></div><button id="close-product" class="icon-button" type="button" aria-label="Cerrar ficha">×</button></div>
-      <p id="product-meta" class="muted"></p>
-      <div class="nutrition-head"><h3>Información nutricional</h3><span id="nutrition-basis" class="muted">Por 100 g / 100 ml</span></div>
-      <div id="nutrition-table" class="nutrition-table"></div>
-      <div class="unit-calculator">
-        <h3>Calcular por envase o unidad</h3>
-        <p class="muted small">Introduce el peso o volumen de una unidad si no aparece indicado en los datos del producto.</p>
-        <div class="unit-row"><label for="unit-weight">Cantidad de una unidad</label><div class="unit-input"><input id="unit-weight" type="number" min="0" step="any" placeholder="Ej. 125"><select id="unit-type" aria-label="Unidad"><option value="g">gramos (g)</option><option value="ml">mililitros (ml)</option></select></div></div>
-        <button id="calculate-unit" class="secondary" type="button">Calcular por unidad</button>
-        <div id="unit-output" class="unit-output" hidden></div>
-      </div>
-      <div id="product-sources" class="source-note"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="shops-title">
-      <p class="eyebrow">AMPLÍA LA BÚSQUEDA</p>
-      <h2 id="shops-title">Buscar en fabricantes y supermercados</h2>
-      <p class="muted">Estas opciones abren búsquedas en las páginas correspondientes. La disponibilidad de resultados depende de cada tienda.</p>
-      <form id="shops-form" class="search-row">
-        <label class="sr-only" for="shops-query">Producto que quieres buscar en tiendas</label>
-        <input id="shops-query" type="search" placeholder="Nombre o marca del producto">
-        <button class="primary" type="submit">Preparar búsquedas</button>
-      </form>
-      <div id="shop-links" class="shop-links"><p class="muted small">Escribe un producto para ver enlaces de búsqueda.</p></div>
-    </section>
-
-    <section class="panel" aria-labelledby="photo-title">
-      <p class="eyebrow">LECTURA DE ETIQUETAS</p>
-      <h2 id="photo-title">Leer una fotografía</h2>
-      <p class="muted">La lectura OCR se ejecuta en tu navegador. Intenta extraer texto de la etiqueta; no identifica visualmente el producto ni interpreta imágenes como una IA avanzada.</p>
-      <div id="ocr-status" class="muted small" role="status"></div>
-      <div id="ocr-output" class="ocr-output" hidden></div>
-      <button id="use-ocr" class="secondary" type="button" hidden>Usar texto para buscar el producto</button>
-    </section>
-
-    <section class="panel history-panel" aria-labelledby="history-title">
-      <div class="section-heading"><h2 id="history-title">Consultas recientes</h2><button id="clear-history" class="text-button" type="button">Borrar</button></div>
-      <div id="history-list" class="muted small">Todavía no hay consultas.</div>
-    </section>
-    <footer><p>NutriScan gratuito · Datos nutricionales sujetos a disponibilidad y revisión. Comprueba siempre la etiqueta del envase.</p><p><a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> · <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></p></footer>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="./public/app.js"></script>
-</body>
-</html>
+<header><div class="wrap"><div class="brand">NutriScan</div><h1>Conoce lo que comes.</h1><p>Busca un alimento por nombre o marca, escanea su código de barras o fotografía el envase. Consulta los nutrientes por 100 g y calcula la cantidad por unidad.</p></div></header>
+<main class="wrap">
+<section class="panel">
+  <strong>Buscar un producto</strong>
+  <div class="searchrow"><input id="query" type="search" placeholder="Ej. yogur Danone natural, Oreo, ColaCao…" autocomplete="off"><button id="searchBtn">Buscar</button></div>
+  <div class="tools">
+    <label class="upload">📷 Fotografiar / subir imagen<input id="photo" type="file" accept="image/*" capture="environment"></label>
+    <span class="hint">Consejo: una foto del código de barras suele identificar el producto con más precisión.</span>
+  </div>
+  <div id="status" role="status"></div>
+</section>
+<section class="panel" id="historyPanel" style="margin-top:16px" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>🕘 Historial de consultas</strong><button class="secondary" id="clearHistory" type="button">Borrar historial</button></div>
+  <div class="history-list" id="historyList"></div>
+</section>
+<section class="panel" id="comparePanel" style="margin-top:16px" hidden>
+  <strong>⚖️ Comparar productos</strong>
+  <p class="muted">Selecciona hasta 3 productos en los resultados para comparar sus nutrientes por 100 g.</p>
+  <div class="compare-actions"><button id="compareBtn" type="button">Comparar seleccionados</button><button class="secondary" id="clearCompare" type="button">Vaciar selección</button></div>
+  <div id="compareOutput"></div>
+</section>
+<div id="results"></div>
+<section id="detail" class="result detail" hidden></section>
+<footer>Los datos proceden de Open Food Facts y pueden estar incompletos o variar según el país y la receta. Comprueba siempre la etiqueta del envase, especialmente ante alergias o necesidades médicas. NutriScan no sustituye el etiquetado oficial.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const statusEl=$('#status'), resultsEl=$('#results'), detailEl=$('#detail');
+let current=null;
+const HISTORY_KEY='nutriscan_history_v1';
+let selectedForCompare=[];
+function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
+function saveHistory(p){
+ const item={code:p.code||'',name:productName(p),brand:p.brands||'',quantity:p.quantity||'',image:imageFor(p),nutriments:p.nutriments||{},serving_size:p.serving_size||''};
+ let list=readHistory().filter(x=>!(x.code&&item.code&&x.code===item.code)&&!(x.name===item.name&&x.brand===item.brand));
+ list.unshift(item);list=list.slice(0,12);
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list))}catch(e){}
+ renderHistory();
+}
+function renderHistory(){
+ const list=readHistory(),panel=$('#historyPanel'),host=$('#historyList');
+ if(!list.length){panel.hidden=true;return}
+ panel.hidden=false;host.innerHTML='';
+ list.forEach((p,i)=>{
+  const el=document.createElement('div');el.className='history-item';
+  el.innerHTML=`${p.image?`<img src="${safe(p.image)}" alt="">`:''}<strong>${safe(p.name)}</strong><small>${safe(p.brand||'Marca no indicada')}</small>`;
+  el.addEventListener('click',()=>showProduct(p));host.append(el);
+ });
+}
+function renderComparePanel(){ $('#comparePanel').hidden=selectedForCompare.length===0; }
+function addCompare(p,checked){
+ const key=p.code||productName(p)+'|'+(p.brands||'');
+ selectedForCompare=selectedForCompare.filter(x=>(x.code||productName(x)+'|'+(x.brands||''))!==key);
+ if(checked){if(selectedForCompare.length>=3){setStatus('Puedes comparar un máximo de 3 productos.');return false}selectedForCompare.push(p)}
+ renderComparePanel();return true;
+}
+function compareProducts(){
+ if(selectedForCompare.length<2){$('#compareOutput').innerHTML='<p class="muted">Selecciona al menos dos productos.</p>';return}
+ const metrics=[['energy-kcal_100g','Energía','kcal'],['fat_100g','Grasas','g'],['saturated-fat_100g','Grasas saturadas','g'],['carbohydrates_100g','Hidratos','g'],['sugars_100g','Azúcares','g'],['fiber_100g','Fibra','g'],['proteins_100g','Proteínas','g'],['salt_100g','Sal','g']];
+ const heads=selectedForCompare.map(p=>`<th>${safe(productName(p))}<br><small>${safe(p.brands||'')}</small></th>`).join('');
+ const rows=metrics.map(([key,label,unit])=>{
+  const vals=selectedForCompare.map(p=>{const v=Number(p.nutriments?.[key]);return Number.isFinite(v)?v:null});
+  const present=vals.filter(v=>v!==null),low=Math.min(...present);
+  const cells=vals.map(v=>`<td class="${v!==null&&v===low?'best':''}">${v===null?'—':fmt(v)+' '+unit}</td>`).join('');
+  return `<tr><td>${label}</td>${cells}</tr>`;
+ }).join('');
+ $('#compareOutput').innerHTML=`<div class="compare-table"><table><thead><tr><th>Por 100 g</th>${heads}</tr></thead><tbody>${rows}</tbody></table></div><p class="muted">El valor más bajo aparece en verde como referencia visual. En nutrientes como fibra o proteínas, un valor más alto puede ser preferible; interpreta cada dato según tus necesidades.</p>`;
+}
+const nutrientNames=[['energy-kcal_100g','Energía','kcal'],['fat_100g','Grasas','g'],['saturated-fat_100g','de las cuales saturadas','g'],['carbohydrates_100g','Hidratos de carbono','g'],['sugars_100g','de los cuales azúcares','g'],['fiber_100g','Fibra','g'],['proteins_100g','Proteínas','g'],['salt_100g','Sal','g']];
+function setStatus(s){statusEl.textContent=s}
+function fmt(v){if(v===undefined||v===null||v===''||!Number.isFinite(Number(v)))return '—';return Number(v).toLocaleString('es-ES',{maximumFractionDigits:2})}
+function productName(p){return p.product_name_es||p.product_name||p.generic_name||'Producto sin nombre'}
+function imageFor(p){return p.image_front_url||p.image_url||''}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function search(q){
+ if(!q.trim())return; detailEl.hidden=true;resultsEl.innerHTML='';setStatus('Buscando en la base de datos…');$('#searchBtn').disabled=true;
+ try{
+  const url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_es,generic_name,brands,quantity,serving_size,product_quantity,product_quantity_unit,nutriments,image_front_url,image_url';
+  const r=await fetch(url);if(!r.ok)throw Error('No se pudo consultar la base de datos');const data=await r.json();renderResults(data.products||[]);
+ }catch(e){setStatus('No se pudo realizar la búsqueda. Comprueba tu conexión e inténtalo de nuevo.')}
+ finally{$('#searchBtn').disabled=false}
+}
+function renderResults(products){
+ resultsEl.innerHTML='';
+ const valid=products.filter(p=>productName(p)!=='Producto sin nombre'||p.code);
+ if(!valid.length){setStatus('No hemos encontrado resultados. Prueba con otra búsqueda o con el código de barras.');return}
+ setStatus(valid.length+' resultados. Selecciona el producto correcto.');
+ valid.forEach(p=>{
+  const el=document.createElement('article');el.className='result';const img=imageFor(p);
+  el.innerHTML=`<img src="${safe(img)}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${safe(productName(p))}</h3><p>${safe(p.brands||'Marca no indicada')} · ${safe(p.quantity||'Cantidad no indicada')}</p><p style="margin-top:7px;color:#28784d;font-weight:650">Ver información nutricional →</p>
+  <label class="compare-pick"><input class="compare-check" type="checkbox"> Añadir a comparativa</label></div>`;
+  el.addEventListener('click',(ev)=>{if(ev.target.closest('.compare-pick'))return;showProduct(p)});
+  const check=el.querySelector('.compare-check');check.addEventListener('click',ev=>ev.stopPropagation());
+  check.addEventListener('change',ev=>{if(!addCompare(p,ev.target.checked)){ev.target.checked=false}});
+  resultsEl.append(el);
+ });
+}
+function showProduct(p){
+ current=p;saveHistory(p);resultsEl.innerHTML='';detailEl.hidden=false;
+ const n=p.nutriments||{},img=imageFor(p);
+ const rows=nutrientNames.map(([key,label,unit])=>`<tr><td>${label}</td><td>${fmt(n[key])} ${unit}</td></tr>`).join('');
+ detailEl.innerHTML=`
+ <div style="grid-column:1/-1">
+ <div class="detailhead">${img?`<img src="${safe(img)}" alt="Imagen del producto">`:''}<div><h2>${safe(productName(p))}</h2><div class="muted">${safe(p.brands||'Marca no indicada')}</div><span class="pill">${safe(p.quantity||'Peso no indicado')}</span></div></div>
+ <div class="energy">${fmt(n['energy-kcal_100g'])} <small>kcal por 100 g</small></div>
+ <h3 class="section">Información nutricional por 100 g</h3><table>${rows}</table>
+ <div class="unitbox"><strong>Calcular por unidad o ración</strong><p class="muted">Introduce el peso de una unidad en gramos. Si el paquete tiene varias piezas iguales, puedes calcularlo fácilmente.</p>
+ <div class="calcgrid"><label>Peso de una unidad (g)<input id="unitWeight" type="number" min="0.01" step="0.1" placeholder="Ej. 11"></label><label>Número de unidades del paquete (opcional)<input id="unitCount" type="number" min="1" step="1" placeholder="Ej. 12"></label></div>
+ <div class="unitout"><span>Calorías por unidad</span><strong id="unitCalories">— kcal</strong></div><div id="unitTable"></div>
+ </div>
+ <p class="muted" style="margin-top:12px">Código: ${safe(p.code||'No disponible')} · Tamaño de ración declarado: ${safe(p.serving_size||'No indicado')}</p>
+ </div>`;
+ $('#unitWeight').addEventListener('input',calculateUnit);$('#unitCount').addEventListener('input',calculateUnit);
+ detailEl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function calculateUnit(){
+ const grams=Number($('#unitWeight').value);const n=current?.nutriments||{};
+ if(!(grams>0)){$('#unitCalories').textContent='— kcal';$('#unitTable').innerHTML='';return}
+ const kcal=Number(n['energy-kcal_100g']);$('#unitCalories').textContent=Number.isFinite(kcal)?fmt(kcal*grams/100)+' kcal':'— kcal';
+ const rows=nutrientNames.map(([key,label,unit])=>{const v=Number(n[key]);return Number.isFinite(v)?`<tr><td>${label} por unidad</td><td>${fmt(v*grams/100)} ${unit}</td></tr>`:''}).join('');
+ const count=Number($('#unitCount').value);let pack='';
+ if(count>0)pack=`<p class="muted">Peso total estimado del paquete: <strong>${fmt(grams*count)} g</strong></p>`;
+ $('#unitTable').innerHTML=`<table>${rows}</table>${pack}`;
+}
+async function lookupBarcode(code){
+ setStatus('Código detectado: '+code+'. Buscando producto…');
+ try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');const d=await r.json();if(d.status===1){showProduct(d.product);setStatus('Producto identificado por código de barras.')}else setStatus('No encontramos ese código. Prueba con el nombre del producto.')}
+ catch(e){setStatus('No se pudo consultar el código. Prueba con el nombre del producto.')}
+}
+$('#searchBtn').addEventListener('click',()=>search($('#query').value));
+$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')search($('#query').value)});
+$('#clearHistory').addEventListener('click',()=>{try{localStorage.removeItem(HISTORY_KEY)}catch(e){}renderHistory()});
+$('#compareBtn').addEventListener('click',compareProducts);
+$('#clearCompare').addEventListener('click',()=>{selectedForCompare=[];renderComparePanel();$('#compareOutput').innerHTML='';document.querySelectorAll('.compare-check').forEach(x=>x.checked=false)});
+renderHistory();
+$('#photo').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ setStatus('Analizando imagen…');
+ try{
+  if('BarcodeDetector' in window){
+   const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});const codes=await detector.detect(bitmap);
+   if(codes.length){await lookupBarcode(codes[0].rawValue);return}
+  }
+  setStatus('No se detectó un código de barras. Leyendo el texto de la imagen…');
+  if(!window.Tesseract){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';document.head.append(s);await new Promise((res,rej)=>{s.onload=res;s.onerror=rej})}
+  const out=await Tesseract.recognize(file,'spa');const text=out.data.text.replace(/\s+/g,' ').trim();
+  if(text){const terms=text.split(' ').filter(x=>x.length>3).slice(0,9).join(' ');$('#query').value=terms;setStatus('Texto reconocido. Revisa la búsqueda y pulsa Buscar.');}
+  else setStatus('No se pudo leer el texto. Intenta una foto más nítida o busca por nombre.');
+ }catch(err){setStatus('No se pudo analizar la foto en este navegador. Prueba a buscar por nombre o código de barras.')}
+});
+</script>
+</body></html>
